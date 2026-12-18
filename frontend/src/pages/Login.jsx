@@ -2,34 +2,52 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 function Login() {
-    const [email, setEmail] = useState("");
+    const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-const navigate = useNavigate();
+    const navigate = useNavigate();
+
     async function handleSubmit(e) {
         e.preventDefault();
 
-        if (!email || !password) {
+        if (!username || !password) {
             setError("Please fill in both fields.");
-            return;
-        }
-
-        if (!email.includes("@")) {
-            setError("Please enter a valid email.");
             return;
         }
 
         setError("");
         setLoading(true);
 
-        await new Promise((resolve) => setTimeout(resolve, 2000));
+        try {
+            const response = await fetch("http://127.0.0.1:8000/api/token/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    username,
+                    password,
+                }),
+            });
 
-        console.log("Email:", email);
-        console.log("Password:", password);
+            const data = await response.json();
 
-        setLoading(false);
-navigate("/career-goal");
+            if (!response.ok) {
+                setError(data.detail || "Invalid username or password.");
+                return;
+            }
+
+            // Save JWT tokens
+            localStorage.setItem("accessToken", data.access);
+            localStorage.setItem("refreshToken", data.refresh);
+
+            navigate("/career-goal");
+        } catch (err) {
+            setError("Could not connect to server. Is Django running?");
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -62,21 +80,21 @@ navigate("/career-goal");
                     onSubmit={handleSubmit}
                     className="flex flex-col gap-5"
                 >
-                    {/* Email */}
+                    {/* Username */}
                     <div className="flex flex-col gap-2">
                         <label
-                            htmlFor="email"
+                            htmlFor="username"
                             className="text-sm font-medium text-gray-700"
                         >
-                            Email
+                            Username
                         </label>
 
                         <input
-                            id="email"
-                            type="email"
-                            placeholder="Enter your email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            id="username"
+                            type="text"
+                            placeholder="Enter your username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
                             className="rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                         />
                     </div>

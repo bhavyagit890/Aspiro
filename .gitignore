@@ -20,3 +20,10 @@ Thumbs.db
 
 # Editor
 .vscode/
+
+# Python / Django
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+db.sqlite3

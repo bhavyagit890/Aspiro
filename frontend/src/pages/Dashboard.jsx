@@ -1,9 +1,60 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import QuizCard from "../components/QuizCard";
 import ProgressReport from "../components/ProgressReport";
 
 function Dashboard() {
     const [quizData, setQuizData] = useState(null);
+    const [apiRoadmaps, setApiRoadmaps] = useState([]);
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const fetchDashboardData = async () => {
+            const token = localStorage.getItem("accessToken");
+
+            try {
+                // 1. Fetch logged-in user from protected /api/me/ endpoint
+                const userRes = await fetch("http://127.0.0.1:8000/api/me/", {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+
+                if (userRes.status === 401) {
+                    localStorage.removeItem("accessToken");
+                    localStorage.removeItem("refreshToken");
+                    navigate("/login", { replace: true });
+                    return;
+                }
+
+                if (userRes.ok) {
+                    const userData = await userRes.json();
+                    setUser(userData);
+                }
+
+                // 2. Fetch roadmaps
+                const response = await fetch(
+                    "http://127.0.0.1:8000/api/roadmaps/"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch roadmaps");
+                }
+
+                const data = await response.json();
+                setApiRoadmaps(data);
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchDashboardData();
+    }, [navigate]);
 
     // Get user's selected career goal
     const savedGoal = JSON.parse(
@@ -117,9 +168,9 @@ function Dashboard() {
                         Your Dashboard
                     </p>
 
-                    <h1 className="mt-2 text-4xl font-bold text-gray-900 md:text-5xl">
-                        Welcome back! 👋
-                    </h1>
+                  <h1 className="mt-2 text-4xl font-bold text-gray-900 md:text-5xl">
+    Welcome back{user ? `, ${user.username}` : ""}! 👋
+</h1>
 
                     <p className="mt-3 text-lg text-gray-600">
                         Keep building toward your career goals.
@@ -209,6 +260,28 @@ function Dashboard() {
                     </p>
 
                 </div>
+
+{/* Roadmaps fetched from Django */}
+<div className="mt-8 rounded-xl bg-white p-6 shadow-sm">
+
+    <h2 className="text-xl font-bold">
+        Roadmaps received from Django
+    </h2>
+
+    {loading && <p>Loading roadmaps...</p>}
+
+    {error && (
+        <p className="text-red-500">{error}</p>
+    )}
+
+    {!loading && !error && apiRoadmaps.map((item) => (
+        <div key={item.id} className="mt-4 border-b p-3">
+            <h3 className="font-semibold">{item.title}</h3>
+            <p>{item.duration}</p>
+        </div>
+    ))}
+
+</div> 
 
                 {/* Learning Roadmap */}
                 <div className="mt-8">

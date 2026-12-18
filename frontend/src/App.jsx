@@ -5,6 +5,8 @@ import About from "./pages/About";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import CareerGoal from "./pages/CareerGoal";
+import ProtectedRoute from "./routes/ProtectedRoute";
+
 function App() {
     return (
         <>
@@ -14,8 +16,22 @@ function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/career-goal" element={<CareerGoal />} />
+                <Route
+                    path="/dashboard"
+                    element={
+                        <ProtectedRoute>
+                            <Dashboard />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/career-goal"
+                    element={
+                        <ProtectedRoute>
+                            <CareerGoal />
+                        </ProtectedRoute>
+                    }
+                />
             </Routes>
         </>
     );
