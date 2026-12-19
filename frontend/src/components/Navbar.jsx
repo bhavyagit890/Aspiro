@@ -1,16 +1,28 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 
 function Navbar({ logo }) {
     const navigate = useNavigate();
+    useLocation(); // Re-render navbar whenever the route changes
     const [menuOpen, setMenuOpen] = useState(false);
+
+    const isAuthenticated = Boolean(localStorage.getItem("accessToken"));
+
+    const handleLogout = () => {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        setMenuOpen(false);
+        navigate("/login", { replace: true });
+    };
 
     const links = [
         { id: 1, name: "Home", path: "/" },
         { id: 2, name: "Features", path: "#features" },
         { id: 3, name: "Roadmap", path: "#roadmap" },
         { id: 4, name: "About", path: "/about" },
-        { id: 5, name: "Login", path: "/login" }
+        isAuthenticated
+            ? { id: 5, name: "Dashboard", path: "/dashboard" }
+            : { id: 5, name: "Login", path: "/login" }
     ];
 
     return (
@@ -50,12 +62,21 @@ function Navbar({ logo }) {
             </ul>
 
             {/* Desktop button */}
-            <button
-                onClick={() => navigate("/login")}
-                className="hidden rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700 md:block"
-            >
-                Get Started
-            </button>
+            {isAuthenticated ? (
+                <button
+                    onClick={handleLogout}
+                    className="hidden rounded-lg bg-red-600 px-5 py-3 font-medium text-white transition hover:bg-red-700 md:block"
+                >
+                    Logout
+                </button>
+            ) : (
+                <button
+                    onClick={() => navigate("/login")}
+                    className="hidden rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700 md:block"
+                >
+                    Get Started
+                </button>
+            )}
 
             {/* Mobile menu button */}
             <button
@@ -98,15 +119,24 @@ function Navbar({ logo }) {
                         ))}
 
                         <li>
-                            <button
-                                onClick={() => {
-                                    navigate("/login");
-                                    setMenuOpen(false);
-                                }}
-                                className="w-full rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700"
-                            >
-                                Get Started
-                            </button>
+                            {isAuthenticated ? (
+                                <button
+                                    onClick={handleLogout}
+                                    className="w-full rounded-lg bg-red-600 px-5 py-3 font-medium text-white transition hover:bg-red-700"
+                                >
+                                    Logout
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={() => {
+                                        navigate("/login");
+                                        setMenuOpen(false);
+                                    }}
+                                    className="w-full rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700"
+                                >
+                                    Get Started
+                                </button>
+                            )}
                         </li>
                     </ul>
                 </div>

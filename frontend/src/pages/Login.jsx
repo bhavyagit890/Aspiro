@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { apiFetch } from "../utils/api";
 
 function Login() {
     const [username, setUsername] = useState("");
@@ -20,23 +21,13 @@ function Login() {
         setLoading(true);
 
         try {
-            const response = await fetch("http://127.0.0.1:8000/api/token/", {
+            const data = await apiFetch("/token/", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
                 body: JSON.stringify({
                     username,
                     password,
                 }),
             });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                setError(data.detail || "Invalid username or password.");
-                return;
-            }
 
             // Save JWT tokens
             localStorage.setItem("accessToken", data.access);
@@ -44,7 +35,7 @@ function Login() {
 
             navigate("/career-goal");
         } catch (err) {
-            setError("Could not connect to server. Is Django running?");
+            setError(err.message || "Invalid username or password.");
         } finally {
             setLoading(false);
         }
@@ -127,6 +118,17 @@ function Login() {
                         {loading ? "Logging in..." : "Login"}
                     </button>
                 </form>
+
+                {/* Signup link */}
+                <p className="mt-6 text-center text-sm text-gray-600">
+                    Don&apos;t have an account?{" "}
+                    <Link
+                        to="/signup"
+                        className="font-medium text-indigo-600 hover:underline"
+                    >
+                        Sign up
+                    </Link>
+                </p>
 
             </div>
         </section>

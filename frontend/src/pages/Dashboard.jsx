@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
+import { apiFetch } from "../utils/api";
 import QuizCard from "../components/QuizCard";
 import ProgressReport from "../components/ProgressReport";
 
@@ -11,42 +12,24 @@ function Dashboard() {
     const [error, setError] = useState(null);
     const navigate = useNavigate();
 
-    useEffect(() => {
+   useEffect(() => {
         const fetchDashboardData = async () => {
-            const token = localStorage.getItem("accessToken");
-
             try {
-                // 1. Fetch logged-in user from protected /api/me/ endpoint
-                const userRes = await fetch("http://127.0.0.1:8000/api/me/", {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
+                // Run both requests in parallel
+                const [userData, roadmapsData] = await Promise.all([
+                    apiFetch("/me/"),
+                    apiFetch("/roadmaps/"),
+                ]);
 
-                if (userRes.status === 401) {
+                setUser(userData);
+                setApiRoadmaps(roadmapsData);
+            } catch (err) {
+                if (err.status === 401) {
                     localStorage.removeItem("accessToken");
                     localStorage.removeItem("refreshToken");
                     navigate("/login", { replace: true });
                     return;
                 }
-
-                if (userRes.ok) {
-                    const userData = await userRes.json();
-                    setUser(userData);
-                }
-
-                // 2. Fetch roadmaps
-                const response = await fetch(
-                    "http://127.0.0.1:8000/api/roadmaps/"
-                );
-
-                if (!response.ok) {
-                    throw new Error("Failed to fetch roadmaps");
-                }
-
-                const data = await response.json();
-                setApiRoadmaps(data);
-            } catch (err) {
                 setError(err.message);
             } finally {
                 setLoading(false);
