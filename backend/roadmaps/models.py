@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 
 
+
 class CareerPath(models.Model):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(max_length=100, unique=True)
@@ -165,3 +166,4 @@ class TopicProgress(models.Model):
 
     def __str__(self):
         return f"{self.enrollment.user.username} - {self.roadmap_topic.topic.title}"
+
